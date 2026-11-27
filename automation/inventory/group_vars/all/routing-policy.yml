@@ -15,6 +15,10 @@ routing_policy:
       prefix: "10.20.0.0/16 ge 24 le 24"
     - seq: 30
       prefix: "10.30.0.0/16 ge 24 le 24"
+    - seq: 40
+      prefix: "10.64.0.0/12 ge 24 le 24"
+    - seq: 50
+      prefix: "10.80.0.0/12 ge 24 le 24"
 
   internal_peer_groups:
     leafs:

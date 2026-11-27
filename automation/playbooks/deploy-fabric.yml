@@ -17,3 +17,6 @@
 
 - name: Deploy routing policies
   ansible.builtin.import_playbook: configure-routing-policy.yml
+
+- name: Deploy Internet transit
+  ansible.builtin.import_playbook: configure-internet-transit.yml

@@ -1,0 +1,185 @@
+
+---
+- name: Validate Internet transit adjacencies
+  hosts: edges:internet_isp
+  gather_facts: false
+
+  vars_files:
+    - ../../topology/internet-transit.yml
+
+  vars:
+    is_provider: "{{ 'internet_isp' in group_names }}"
+
+    remote_asn: >-
+      {{ internet_transit.customer_asn
+         if is_provider
+         else internet_transit.provider_asn }}
+
+    transit_peers: >-
+      {{ internet_transit.links
+         | map(attribute='edge_ip') | list
+         if is_provider
+         else internet_transit.links
+         | selectattr('edge', 'equalto', inventory_hostname)
+         | map(attribute='isp_ip') | list }}
+
+  tasks:
+    - name: Collect transit operational state
+      cisco.ios.ios_command:
+        commands:
+          - show ip bgp summary
+          - show bfd neighbors
+      register: transit_state
+
+    - name: Validate transit BGP neighbors
+      ansible.builtin.assert:
+        that:
+          - >-
+            transit_state.stdout_lines[0]
+            | select('match', bgp_pattern)
+            | list | length == 1
+        success_msg: "Transit BGP peer {{ item }} is established"
+        fail_msg: "Transit BGP peer {{ item }} is not established"
+      vars:
+        bgp_pattern: >-
+          {{ '^ *' ~ (item | regex_escape)
+             ~ ' +4 +' ~ (remote_asn | string)
+             ~ ' +(?:[0-9]+ +){5}[^ ]+ +[0-9]+ *$' }}
+      loop: "{{ transit_peers }}"
+
+    - name: Validate transit BFD sessions
+      ansible.builtin.assert:
+        that:
+          - >-
+            transit_state.stdout_lines[1]
+            | select('match', bfd_pattern)
+            | list | length == 1
+        success_msg: "Transit BFD peer {{ item }} is UP"
+        fail_msg: "Transit BFD peer {{ item }} is DOWN"
+      vars:
+        bfd_pattern: >-
+          {{ '^ *' ~ (item | regex_escape)
+             ~ ' +[0-9]+/[1-9][0-9]* +Up +Up +[^ ]+ *$' }}
+      loop: "{{ transit_peers }}"
+
+- name: Validate default route propagation
+  hosts: leafs:spines:border_leafs:edges
+  gather_facts: false
+
+  vars_files:
+    - ../../topology/internet-transit.yml
+
+  tasks:
+    - name: Collect default route
+      cisco.ios.ios_command:
+        commands:
+          - show ip bgp 0.0.0.0
+          - show ip route 0.0.0.0
+      register: default_state
+
+    - name: Validate default route and community
+      ansible.builtin.assert:
+        that:
+          - "'0.0.0.0/0' in default_state.stdout[0]"
+          - >-
+            default_state.stdout[0]
+            | regex_search('Community:[^\n]*'
+              ~ (internet_transit.community | regex_escape)
+              ~ '(?:\s|$)') is not none
+          - "'Routing entry for 0.0.0.0/0' in default_state.stdout[1]"
+          - "'Known via \"bgp' in default_state.stdout[1]"
+        success_msg: "Default route installed and classified"
+        fail_msg: "Default route missing or incorrectly classified"
+
+---
+- name: Validate Internet transit adjacencies
+  hosts: edges:internet_isp
+  gather_facts: false
+
+  vars_files:
+    - ../../topology/internet-transit.yml
+
+  vars:
+    is_provider: "{{ 'internet_isp' in group_names }}"
+
+    remote_asn: >-
+      {{ internet_transit.customer_asn
+         if is_provider
+         else internet_transit.provider_asn }}
+
+    transit_peers: >-
+      {{ internet_transit.links
+         | map(attribute='edge_ip') | list
+         if is_provider
+         else internet_transit.links
+         | selectattr('edge', 'equalto', inventory_hostname)
+         | map(attribute='isp_ip') | list }}
+
+  tasks:
+    - name: Collect transit operational state
+      cisco.ios.ios_command:
+        commands:
+          - show ip bgp summary
+          - show bfd neighbors
+      register: transit_state
+
+    - name: Validate transit BGP neighbors
+      ansible.builtin.assert:
+        that:
+          - >-
+            transit_state.stdout_lines[0]
+            | select('match', bgp_pattern)
+            | list | length == 1
+        success_msg: "Transit BGP peer {{ item }} is established"
+        fail_msg: "Transit BGP peer {{ item }} is not established"
+      vars:
+        bgp_pattern: >-
+          {{ '^ *' ~ (item | regex_escape)
+             ~ ' +4 +' ~ (remote_asn | string)
+             ~ ' +(?:[0-9]+ +){5}[^ ]+ +[0-9]+ *$' }}
+      loop: "{{ transit_peers }}"
+
+    - name: Validate transit BFD sessions
+      ansible.builtin.assert:
+        that:
+          - >-
+            transit_state.stdout_lines[1]
+            | select('match', bfd_pattern)
+            | list | length == 1
+        success_msg: "Transit BFD peer {{ item }} is UP"
+        fail_msg: "Transit BFD peer {{ item }} is DOWN"
+      vars:
+        bfd_pattern: >-
+          {{ '^ *' ~ (item | regex_escape)
+             ~ ' +[0-9]+/[1-9][0-9]* +Up +Up +[^ ]+ *$' }}
+      loop: "{{ transit_peers }}"
+
+- name: Validate default route propagation
+  hosts: leafs:spines:border_leafs:edges
+  gather_facts: false
+
+  vars_files:
+    - ../../topology/internet-transit.yml
+
+  tasks:
+    - name: Collect default route
+      cisco.ios.ios_command:
+        commands:
+          - show ip bgp 0.0.0.0
+          - show ip route 0.0.0.0
+      register: default_state
+
+    - name: Validate default route and community
+      ansible.builtin.assert:
+        that:
+          - "'0.0.0.0/0' in default_state.stdout[0]"
+          - >-
+            default_state.stdout[0]
+            | regex_search('Community:[^\n]*'
+              ~ (internet_transit.community | regex_escape)
+              ~ '(?:\s|$)') is not none
+          - "'Routing entry for 0.0.0.0/0' in default_state.stdout[1]"
+          - "'Known via \"bgp' in default_state.stdout[1]"
+        success_msg: "Default route installed and classified"
+        fail_msg: "Default route missing or incorrectly classified"
+

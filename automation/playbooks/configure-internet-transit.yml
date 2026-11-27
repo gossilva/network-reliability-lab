@@ -1,0 +1,79 @@
+
+---
+- name: Configure Internet transit
+  hosts: dc1-edge1:dc1-edge2:r1-isp
+  gather_facts: false
+  any_errors_fatal: true
+
+  vars_files:
+    - ../../topology/internet-transit.yml
+
+  vars:
+    is_provider: "{{ 'internet_isp' in group_names }}"
+
+    local_asn: >-
+      {{ internet_transit.provider_asn
+         if is_provider
+         else internet_transit.customer_asn }}
+
+    transit_peers: >-
+      {{ internet_transit.links | map(attribute='edge_ip') | list
+         if is_provider
+         else internet_transit.links
+         | selectattr('edge', 'equalto', inventory_hostname)
+         | map(attribute='isp_ip') | list }}
+
+    transit_peer_group: >-
+      {{ 'DC1' if is_provider else 'INTERNET' }}
+
+  tasks:
+
+    - name: Configure interfaces NAT and routing policies
+      cisco.ios.ios_config:
+        src: "{{ playbook_dir }}/../templates/internet-transit.j2"
+
+    - name: Associate BGP neighbors with transit peer-group
+      cisco.ios.ios_config:
+        parents:
+          - "router bgp {{ local_asn }}"
+        lines:
+          - "neighbor {{ item }} peer-group {{ transit_peer_group }}"
+      loop: "{{ transit_peers }}"
+
+    - name: Activate transit BGP neighbors
+      cisco.ios.ios_config:
+        parents:
+          - "router bgp {{ local_asn }}"
+          - address-family ipv4
+        lines:
+          - "neighbor {{ item }} activate"
+      loop: "{{ transit_peers }}"
+
+
+    - name: Configure transit BFD interfaces
+      cisco.ios.ios_config:
+        parents:
+          - "interface {{ item }}"
+        lines:
+          - bfd interval 300 min_rx 300 multiplier 3
+          - no bfd echo
+      loop: >-
+        {{ internet_transit.links
+           | map(attribute='isp_interface') | list
+           if is_provider
+           else internet_transit.links
+           | selectattr('edge', 'equalto', inventory_hostname)
+           | map(attribute='edge_interface') | list }}
+
+    - name: Enable BFD on transit peer-group
+      cisco.ios.ios_config:
+        parents:
+          - "router bgp {{ local_asn }}"
+        lines:
+          - "neighbor {{ transit_peer_group }} fall-over bfd"
+
+
+    - name: Save configuration
+      cisco.ios.ios_config:
+        save_when: modified
+
