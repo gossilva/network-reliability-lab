@@ -1,13 +1,13 @@
 
 ---
 - name: Validate DC1 fabric operational state
-  hosts: leafs:spines:border_leafs
+  hosts: leafs:spines:border_leafs:edges
   gather_facts: false
 
   vars:
     expected_bfd_peers: >-
       {{ bgp.neighbors
-         | selectattr('role', 'in', ['leaf', 'spine', 'border'])
+         | selectattr('role', 'in', ['leaf', 'spine', 'border', 'edge'])
          | list }}
 
   tasks:
@@ -108,5 +108,5 @@
         - 192.168.10.10
         - 192.168.20.10
         - 192.168.30.10
-      when: "'border_leafs' in group_names"
+      when: "'border_leafs' in group_names or 'edges' in group_names"
 

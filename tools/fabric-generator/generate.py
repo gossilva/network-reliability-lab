@@ -244,6 +244,72 @@ for link in topology["border_links"]:
         "spine"
     )
 
+# Create edge router data models
+
+for edge in topology["edges"]:
+    edge_id = edge["id"]
+    hostname = f"{site}-edge{edge_id}"
+
+    devices[hostname] = create_device(
+        edge["loopback"],
+        edge["asn"]
+    )
+
+
+# Generate edge-border links
+
+for link in topology["edge_links"]:
+    edge_id = link["edge"]
+    border_id = link["border"]
+
+    edge_device = devices[f"{site}-edge{edge_id}"]
+    border_device = devices[f"{site}-border{border_id}"]
+
+    subnet = ipaddress.ip_network(link["subnet"])
+    edge_ip, border_ip = list(subnet.hosts())
+
+    add_interface(
+        edge_device,
+        link["edge_interface"],
+        f"DOWNLINK-TO-BORDER{border_id}",
+        edge_ip,
+        subnet.netmask
+    )
+
+    add_interface(
+        border_device,
+        link["border_interface"],
+        f"UPLINK-TO-EDGE{edge_id}",
+        border_ip,
+        subnet.netmask
+    )
+
+    # Register interfaces for BFD
+
+    edge_device["bfd_interfaces"].append(
+        link["edge_interface"]
+    )
+
+    border_device["bfd_interfaces"].append(
+        link["border_interface"]
+    )
+
+    # Reciprocal BGP neighbors
+
+    add_neighbor(
+        edge_device,
+        border_ip,
+        border_device["bgp"]["asn"],
+        "border"
+    )
+
+    add_neighbor(
+        border_device,
+        edge_ip,
+        edge_device["bgp"]["asn"],
+        "edge"
+    )
+
 
 # 5. Advertise device loopbacks
 

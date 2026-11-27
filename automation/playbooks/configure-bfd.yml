@@ -1,7 +1,7 @@
 
 ---
 - name: Configure BFD on the datacenter fabric
-  hosts: leafs:spines:border_leafs
+  hosts: leafs:spines:border_leafs:edges
   gather_facts: false
 
   tasks:
@@ -37,6 +37,26 @@
       when:
         - bfd.enabled | bool
         - "'spines' in group_names"
+
+    - name: Enable BFD on border edge peer-group
+      cisco.ios.ios_config:
+        parents:
+          - "router bgp {{ bgp.asn }}"
+        lines:
+          - neighbor EDGES fall-over bfd
+      when:
+        - bfd.enabled | bool
+        - "'border_leafs' in group_names"
+
+    - name: Enable BFD on edge border peer-group
+      cisco.ios.ios_config:
+        parents:
+          - "router bgp {{ bgp.asn }}"
+        lines:
+          - neighbor BORDERS fall-over bfd
+      when:
+        - bfd.enabled | bool
+        - "'edges' in group_names"
 
     - name: Save configuration
       cisco.ios.ios_config:

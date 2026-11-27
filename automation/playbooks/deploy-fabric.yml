@@ -9,6 +9,9 @@
 - name: Deploy border leaf routers
   ansible.builtin.import_playbook: configure-border.yml
 
+- name: Deploy edge routers
+  ansible.builtin.import_playbook: configure-edge.yml
+
 - name: Deploy BFD
   ansible.builtin.import_playbook: configure-bfd.yml
 

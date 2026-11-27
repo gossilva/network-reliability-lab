@@ -57,6 +57,40 @@ border_links:
     border_interface: Ethernet0/0
     subnet: 10.0.42.0/30
 
+edges:
+  - id: 1
+    asn: 65100
+    loopback: 10.0.255.31
+
+  - id: 2
+    asn: 65100
+    loopback: 10.0.255.32
+
+edge_links:
+  - edge: 1
+    border: 1
+    edge_interface: Ethernet0/0
+    border_interface: Ethernet1/0
+    subnet: 10.0.51.0/30
+
+  - edge: 1
+    border: 2
+    edge_interface: Ethernet0/1
+    border_interface: Ethernet0/2
+    subnet: 10.0.52.0/30
+
+  - edge: 2
+    border: 1
+    edge_interface: Ethernet0/1
+    border_interface: Ethernet0/2
+    subnet: 10.0.61.0/30
+
+  - edge: 2
+    border: 2
+    edge_interface: Ethernet0/0
+    border_interface: Ethernet1/0
+    subnet: 10.0.62.0/30
+
 bfd:
   enabled: true
   interval: 300

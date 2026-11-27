@@ -1,0 +1,12 @@
+
+---
+- name: Configure edge routers
+  hosts: edges
+  gather_facts: false
+
+  vars:
+    bgp_template: edge-bgp.j2
+
+  roles:
+    - ios_router
+

@@ -1,21 +1,31 @@
 
 {% set spine_peers = bgp.neighbors | selectattr('role', 'equalto', 'spine') | list %}
+{% set edge_peers = bgp.neighbors | selectattr('role', 'equalto', 'edge') | list %}
 interface Loopback0
  ip address {{ loopback }} 255.255.255.255
 !
 router bgp {{ bgp.asn }}
  bgp router-id {{ loopback }}
  bgp log-neighbor-changes
+
  neighbor SPINES peer-group
  neighbor SPINES remote-as {{ spine_peers[0].asn }}
+
+ neighbor EDGES peer-group
+ neighbor EDGES remote-as {{ edge_peers[0].asn }}
+
 {% for peer in spine_peers %}
  neighbor {{ peer.ip }} peer-group SPINES
+{% endfor %}
+{% for peer in edge_peers %}
+ neighbor {{ peer.ip }} peer-group EDGES
 {% endfor %}
  address-family ipv4
 {% for network in bgp.networks %}
   network {{ network.ip }} mask {{ network.mask }}
 {% endfor %}
   neighbor SPINES activate
+  neighbor EDGES activate
   maximum-paths 2
  exit-address-family
 !

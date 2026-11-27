@@ -8,6 +8,14 @@ interfaces:
   description: DOWNLINK-TO-SPINE2
   ip: 10.0.41.2
   mask: 255.255.255.252
+- name: Ethernet1/0
+  description: UPLINK-TO-EDGE1
+  ip: 10.0.51.2
+  mask: 255.255.255.252
+- name: Ethernet0/2
+  description: UPLINK-TO-EDGE2
+  ip: 10.0.61.2
+  mask: 255.255.255.252
 bfd:
   enabled: true
   interval: 300
@@ -16,6 +24,8 @@ bfd:
 bfd_interfaces:
 - Ethernet0/0
 - Ethernet0/1
+- Ethernet1/0
+- Ethernet0/2
 bgp:
   asn: 65011
   neighbors:
@@ -25,6 +35,12 @@ bgp:
   - ip: 10.0.41.1
     asn: 65000
     role: spine
+  - ip: 10.0.51.1
+    asn: 65100
+    role: edge
+  - ip: 10.0.61.1
+    asn: 65100
+    role: edge
   networks:
   - ip: 10.0.255.21
     mask: 255.255.255.255
