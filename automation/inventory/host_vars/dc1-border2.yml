@@ -1,0 +1,30 @@
+loopback: 10.0.255.22
+interfaces:
+- name: Ethernet0/1
+  description: DOWNLINK-TO-SPINE1
+  ip: 10.0.32.2
+  mask: 255.255.255.252
+- name: Ethernet0/0
+  description: DOWNLINK-TO-SPINE2
+  ip: 10.0.42.2
+  mask: 255.255.255.252
+bfd:
+  enabled: true
+  interval: 300
+  min_rx: 300
+  multiplier: 3
+bfd_interfaces:
+- Ethernet0/1
+- Ethernet0/0
+bgp:
+  asn: 65012
+  neighbors:
+  - ip: 10.0.32.1
+    asn: 65000
+    role: spine
+  - ip: 10.0.42.1
+    asn: 65000
+    role: spine
+  networks:
+  - ip: 10.0.255.22
+    mask: 255.255.255.255

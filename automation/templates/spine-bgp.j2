@@ -1,23 +1,28 @@
 
+{% set leaf_peers = bgp.neighbors | selectattr('role', 'equalto', 'leaf') | list %}
+{% set border_peers = bgp.neighbors | selectattr('role', 'equalto', 'border') | list %}
 interface Loopback0
  ip address {{ loopback }} 255.255.255.255
 !
 router bgp {{ bgp.asn }}
  bgp router-id {{ loopback }}
  bgp log-neighbor-changes
- !
  neighbor LEAFS peer-group
- !
-{% for peer in bgp.neighbors %}
+ neighbor BORDERS peer-group
+{% for peer in leaf_peers %}
  neighbor {{ peer.ip }} remote-as {{ peer.asn }}
  neighbor {{ peer.ip }} peer-group LEAFS
 {% endfor %}
- !
+{% for peer in border_peers %}
+ neighbor {{ peer.ip }} remote-as {{ peer.asn }}
+ neighbor {{ peer.ip }} peer-group BORDERS
+{% endfor %}
  address-family ipv4
 {% for network in bgp.networks %}
   network {{ network.ip }} mask {{ network.mask }}
 {% endfor %}
   neighbor LEAFS activate
+  neighbor BORDERS activate
  exit-address-family
 !
 

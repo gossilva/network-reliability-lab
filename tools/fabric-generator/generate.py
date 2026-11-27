@@ -174,6 +174,77 @@ for leaf in topology["leafs"]:
     })
 
 
+# Create border leaf data models
+
+for border in topology["border_leafs"]:
+    border_id = border["id"]
+    hostname = f"{site}-border{border_id}"
+
+    devices[hostname] = create_device(
+        border["loopback"],
+        border["asn"]
+    )
+
+
+# Generate border-spine links
+
+for link in topology["border_links"]:
+    spine_id = link["spine"]
+    border_id = link["border"]
+
+    spine_device = devices[f"{site}-spine{spine_id}"]
+    border_device = devices[f"{site}-border{border_id}"]
+
+    subnet = ipaddress.ip_network(link["subnet"])
+    spine_ip, border_ip = list(subnet.hosts())
+
+    # Configure spine interface
+
+    add_interface(
+        spine_device,
+        link["spine_interface"],
+        f"UPLINK-TO-BORDER{border_id}",
+        spine_ip,
+        subnet.netmask
+    )
+
+    # Configure border interface
+
+    add_interface(
+        border_device,
+        link["border_interface"],
+        f"DOWNLINK-TO-SPINE{spine_id}",
+        border_ip,
+        subnet.netmask
+    )
+
+    # Register interfaces for BFD
+
+    spine_device["bfd_interfaces"].append(
+        link["spine_interface"]
+    )
+
+    border_device["bfd_interfaces"].append(
+        link["border_interface"]
+    )
+
+    # Reciprocal BGP neighbors
+
+    add_neighbor(
+        spine_device,
+        border_ip,
+        border_device["bgp"]["asn"],
+        "border"
+    )
+
+    add_neighbor(
+        border_device,
+        spine_ip,
+        spine_device["bgp"]["asn"],
+        "spine"
+    )
+
+
 # 5. Advertise device loopbacks
 
 for device in devices.values():

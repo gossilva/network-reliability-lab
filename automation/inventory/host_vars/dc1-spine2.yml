@@ -12,6 +12,14 @@ interfaces:
   description: DOWNLINK-TO-LEAF3
   ip: 10.0.23.1
   mask: 255.255.255.252
+- name: Ethernet1/0
+  description: UPLINK-TO-BORDER1
+  ip: 10.0.41.1
+  mask: 255.255.255.252
+- name: Ethernet0/3
+  description: UPLINK-TO-BORDER2
+  ip: 10.0.42.1
+  mask: 255.255.255.252
 bfd:
   enabled: true
   interval: 300
@@ -21,6 +29,8 @@ bfd_interfaces:
 - Ethernet0/0
 - Ethernet0/1
 - Ethernet0/2
+- Ethernet1/0
+- Ethernet0/3
 bgp:
   asn: 65000
   neighbors:
@@ -33,6 +43,12 @@ bgp:
   - ip: 10.0.23.2
     asn: 65003
     role: leaf
+  - ip: 10.0.41.2
+    asn: 65011
+    role: border
+  - ip: 10.0.42.2
+    asn: 65012
+    role: border
   networks:
   - ip: 10.0.255.2
     mask: 255.255.255.255

@@ -23,6 +23,40 @@ leafs:
     node_name: KUBE-WORKER2
     node_network: 192.168.30.0/24
 
+border_leafs:
+  - id: 1
+    asn: 65011
+    loopback: 10.0.255.21
+
+  - id: 2
+    asn: 65012
+    loopback: 10.0.255.22
+
+border_links:
+  - spine: 1
+    border: 1
+    spine_interface: Ethernet0/3
+    border_interface: Ethernet0/0
+    subnet: 10.0.31.0/30
+
+  - spine: 1
+    border: 2
+    spine_interface: Ethernet1/0
+    border_interface: Ethernet0/1
+    subnet: 10.0.32.0/30
+
+  - spine: 2
+    border: 1
+    spine_interface: Ethernet1/0
+    border_interface: Ethernet0/1
+    subnet: 10.0.41.0/30
+
+  - spine: 2
+    border: 2
+    spine_interface: Ethernet0/3
+    border_interface: Ethernet0/0
+    subnet: 10.0.42.0/30
+
 bfd:
   enabled: true
   interval: 300
