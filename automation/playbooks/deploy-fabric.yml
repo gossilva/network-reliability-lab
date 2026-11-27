@@ -15,3 +15,5 @@
 - name: Deploy BFD
   ansible.builtin.import_playbook: configure-bfd.yml
 
+- name: Deploy routing policies
+  ansible.builtin.import_playbook: configure-routing-policy.yml

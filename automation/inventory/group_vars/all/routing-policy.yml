@@ -1,0 +1,33 @@
+
+---
+routing_policy:
+  communities:
+    infrastructure: "65100:100"
+    pods: "65100:200"
+    vip: "65100:300"
+    private_wan: "65100:400"
+    internet: "65100:500"
+
+  pod_prefixes:
+    - seq: 10
+      prefix: "10.2.0.0/16 ge 24 le 24"
+    - seq: 20
+      prefix: "10.20.0.0/16 ge 24 le 24"
+    - seq: 30
+      prefix: "10.30.0.0/16 ge 24 le 24"
+
+  internal_peer_groups:
+    leafs:
+      - SPINES
+
+    spines:
+      - LEAFS
+      - BORDERS
+
+    border_leafs:
+      - SPINES
+      - EDGES
+
+    edges:
+      - BORDERS
+

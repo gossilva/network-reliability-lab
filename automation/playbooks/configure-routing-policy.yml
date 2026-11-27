@@ -1,0 +1,64 @@
+---
+- name: Configure DC1 BGP routing policies
+  hosts: leafs:spines:border_leafs:edges
+  gather_facts: false
+
+  vars:
+    internal_bgp_groups: >-
+      {{ routing_policy.internal_peer_groups
+         | dict2items
+         | selectattr('key', 'in', group_names)
+         | map(attribute='value')
+         | flatten }}
+
+  tasks:
+
+    - name: Enable standard community format
+      cisco.ios.ios_config:
+        lines:
+          - ip bgp-community new-format
+
+    - name: Enable community propagation across fabric
+      cisco.ios.ios_config:
+        parents:
+          - "router bgp {{ bgp.asn }}"
+          - address-family ipv4
+        lines:
+          - "neighbor {{ item }} send-community"
+      loop: "{{ internal_bgp_groups }}"
+
+    - name: Configure Cilium pod prefix-list
+      cisco.ios.ios_config:
+        lines:
+          - "ip prefix-list CILIUM-PODS seq {{ item.seq }} permit {{ item.prefix }}"
+      loop: "{{ routing_policy.pod_prefixes }}"
+      when: "'leafs' in group_names"
+
+    - name: Classify Kubernetes pod routes
+      cisco.ios.ios_config:
+        parents:
+          - route-map CILIUM-IN permit 10
+        lines:
+          - match ip address prefix-list CILIUM-PODS
+          - "set community {{ routing_policy.communities.pods }} additive"
+      when: "'leafs' in group_names"
+
+    - name: Preserve remaining Cilium routes
+      cisco.ios.ios_config:
+        lines:
+          - route-map CILIUM-IN permit 100
+      when: "'leafs' in group_names"
+
+    - name: Apply inbound Cilium routing policy
+      cisco.ios.ios_config:
+        parents:
+          - "router bgp {{ bgp.asn }}"
+          - address-family ipv4
+        lines:
+          - neighbor CILIUM route-map CILIUM-IN in
+      when: "'leafs' in group_names"
+
+    - name: Save configuration
+      cisco.ios.ios_config:
+        save_when: modified
+
