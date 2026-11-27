@@ -1,0 +1,24 @@
+---
+site: dc1
+fabric_prefix: "10.0"
+
+spine_asn: 65000
+leaf_asn_base: 65000
+cilium_asn: 64999
+
+spines:
+  - id: 1
+  - id: 2
+
+leafs:
+  - id: 1
+    node_name: KUBE-MASTER
+    node_network: 192.168.10.0/24
+
+  - id: 2
+    node_name: KUBE-WORKER1
+    node_network: 192.168.20.0/24
+
+  - id: 3
+    node_name: KUBE-WORKER2
+    node_network: 192.168.30.0/24

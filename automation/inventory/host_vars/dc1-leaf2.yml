@@ -1,0 +1,31 @@
+loopback: 10.0.255.12
+interfaces:
+- name: Ethernet0/0
+  description: UPLINK-TO-SPINE1
+  ip: 10.0.12.2
+  mask: 255.255.255.252
+- name: Ethernet0/1
+  description: UPLINK-TO-SPINE2
+  ip: 10.0.22.2
+  mask: 255.255.255.252
+- name: Ethernet0/2
+  description: DOWNLINK-TO-KUBE-WORKER1
+  ip: 192.168.20.1
+  mask: 255.255.255.0
+bgp:
+  asn: 65002
+  neighbors:
+  - ip: 10.0.12.1
+    asn: 65000
+    role: spine
+  - ip: 10.0.22.1
+    asn: 65000
+    role: spine
+  - ip: 192.168.20.10
+    asn: 64999
+    role: cilium
+  networks:
+  - ip: 192.168.20.0
+    mask: 255.255.255.0
+  - ip: 10.0.255.12
+    mask: 255.255.255.255

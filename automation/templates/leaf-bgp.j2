@@ -1,0 +1,22 @@
+interface Loopback0
+ ip address {{ loopback }} 255.255.255.255
+!
+router bgp {{ bgp.asn }}
+ bgp router-id {{ loopback }}
+ bgp log-neighbor-changes
+{% for peer in bgp.neighbors %}
+ neighbor {{ peer.ip }} remote-as {{ peer.asn }}
+{% if peer.role == "cilium" %}
+ neighbor {{ peer.ip }} local-as {{ cilium_facing_asn }} no-prepend replace-as
+{% endif %}
+{% endfor %}
+ address-family ipv4
+  maximum-paths {{ bgp_maximum_paths }}
+{% for network in bgp.networks %}
+  network {{ network.ip }} mask {{ network.mask }}
+{% endfor %}
+{% for peer in bgp.neighbors %}
+  neighbor {{ peer.ip }} activate
+{% endfor %}
+ exit-address-family
+!

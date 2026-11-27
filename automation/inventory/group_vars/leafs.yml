@@ -1,0 +1,3 @@
+---
+bgp_maximum_paths: 2
+cilium_facing_asn: 65000
