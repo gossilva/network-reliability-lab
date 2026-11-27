@@ -1,0 +1,29 @@
+loopback: 10.0.255.1
+interfaces:
+- name: Ethernet0/0
+  description: DOWNLINK-TO-LEAF1
+  ip: 10.0.11.1
+  mask: 255.255.255.252
+- name: Ethernet0/1
+  description: DOWNLINK-TO-LEAF2
+  ip: 10.0.12.1
+  mask: 255.255.255.252
+- name: Ethernet0/2
+  description: DOWNLINK-TO-LEAF3
+  ip: 10.0.13.1
+  mask: 255.255.255.252
+bgp:
+  asn: 65000
+  neighbors:
+  - ip: 10.0.11.2
+    asn: 65001
+    role: leaf
+  - ip: 10.0.12.2
+    asn: 65002
+    role: leaf
+  - ip: 10.0.13.2
+    asn: 65003
+    role: leaf
+  networks:
+  - ip: 10.0.255.1
+    mask: 255.255.255.255

@@ -1,0 +1,20 @@
+
+interface Loopback0
+ ip address {{ loopback }} 255.255.255.255
+!
+router bgp {{ bgp.asn }}
+ bgp router-id {{ loopback }}
+ bgp log-neighbor-changes
+{% for peer in bgp.neighbors %}
+ neighbor {{ peer.ip }} remote-as {{ peer.asn }}
+{% endfor %}
+ address-family ipv4
+{% for network in bgp.networks %}
+  network {{ network.ip }} mask {{ network.mask }}
+{% endfor %}
+{% for peer in bgp.neighbors %}
+  neighbor {{ peer.ip }} activate
+{% endfor %}
+ exit-address-family
+!
+
