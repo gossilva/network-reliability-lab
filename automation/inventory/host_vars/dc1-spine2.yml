@@ -12,6 +12,15 @@ interfaces:
   description: DOWNLINK-TO-LEAF3
   ip: 10.0.23.1
   mask: 255.255.255.252
+bfd:
+  enabled: true
+  interval: 300
+  min_rx: 300
+  multiplier: 3
+bfd_interfaces:
+- Ethernet0/0
+- Ethernet0/1
+- Ethernet0/2
 bgp:
   asn: 65000
   neighbors:

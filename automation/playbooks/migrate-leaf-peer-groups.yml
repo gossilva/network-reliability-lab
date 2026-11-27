@@ -1,0 +1,35 @@
+
+---
+- name: Migrate leaf BGP neighbors to peer-groups
+  hosts: leafs
+  gather_facts: false
+  serial: 1
+
+  tasks:
+    - name: Collect current BGP configuration
+      cisco.ios.ios_command:
+        commands:
+          - show running-config | section router bgp
+      register: current_bgp
+
+    - name: Remove standalone BGP neighbors
+      cisco.ios.ios_config:
+        parents:
+          - "router bgp {{ bgp.asn }}"
+        lines:
+          - "no neighbor {{ item.ip }}"
+        match: none
+      loop: "{{ bgp.neighbors }}"
+      when:
+        - item.role in ['spine', 'cilium']
+        - "('neighbor ' ~ item.ip ~ ' remote-as ') in current_bgp.stdout[0]"
+        - "('neighbor ' ~ item.ip ~ ' peer-group ') not in current_bgp.stdout[0]"
+
+    - name: Deploy peer-group based BGP configuration
+      cisco.ios.ios_config:
+        src: "{{ playbook_dir }}/../templates/leaf-bgp.j2"
+
+    - name: Save configuration
+      cisco.ios.ios_config:
+        save_when: modified
+

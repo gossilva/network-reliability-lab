@@ -1,22 +1,34 @@
+
+{% set spine_peers = bgp.neighbors | selectattr('role', 'equalto', 'spine') | list %}
+{% set cilium_peers = bgp.neighbors | selectattr('role', 'equalto', 'cilium') | list %}
 interface Loopback0
  ip address {{ loopback }} 255.255.255.255
 !
 router bgp {{ bgp.asn }}
  bgp router-id {{ loopback }}
  bgp log-neighbor-changes
-{% for peer in bgp.neighbors %}
- neighbor {{ peer.ip }} remote-as {{ peer.asn }}
-{% if peer.role == "cilium" %}
- neighbor {{ peer.ip }} local-as {{ cilium_facing_asn }} no-prepend replace-as
-{% endif %}
+ !
+ neighbor SPINES peer-group
+ neighbor SPINES remote-as {{ spine_peers[0].asn }}
+ !
+ neighbor CILIUM peer-group
+ neighbor CILIUM remote-as {{ cilium_peers[0].asn }}
+ neighbor CILIUM local-as {{ cilium_facing_asn }} no-prepend replace-as
+ !
+{% for peer in spine_peers %}
+ neighbor {{ peer.ip }} peer-group SPINES
 {% endfor %}
+{% for peer in cilium_peers %}
+ neighbor {{ peer.ip }} peer-group CILIUM
+{% endfor %}
+ !
  address-family ipv4
-  maximum-paths {{ bgp_maximum_paths }}
 {% for network in bgp.networks %}
   network {{ network.ip }} mask {{ network.mask }}
 {% endfor %}
-{% for peer in bgp.neighbors %}
-  neighbor {{ peer.ip }} activate
-{% endfor %}
+  neighbor SPINES activate
+  neighbor CILIUM activate
+  maximum-paths {{ bgp_maximum_paths }}
  exit-address-family
 !
+

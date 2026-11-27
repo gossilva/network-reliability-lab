@@ -1,0 +1,42 @@
+
+---
+- name: Configure BFD on the datacenter fabric
+  hosts: leafs:spines
+  gather_facts: false
+
+  tasks:
+    - name: Configure BFD interface parameters
+      cisco.ios.ios_config:
+        parents:
+          - "interface {{ item }}"
+        lines:
+          - "bfd interval {{ bfd.interval }} min_rx {{ bfd.min_rx }} multiplier {{ bfd.multiplier }}"
+          - no bfd echo
+      loop: "{{ bfd_interfaces }}"
+      when: bfd.enabled | bool
+
+    - name: Enable BFD on leaf peer-group
+      cisco.ios.ios_config:
+        parents:
+          - "router bgp {{ bgp.asn }}"
+        lines:
+          - neighbor SPINES fall-over bfd
+      when:
+        - bfd.enabled | bool
+        - "'leafs' in group_names"
+
+    - name: Enable BFD on spine peer-group
+      cisco.ios.ios_config:
+        parents:
+          - "router bgp {{ bgp.asn }}"
+        lines:
+          - neighbor LEAFS fall-over bfd
+      when:
+        - bfd.enabled | bool
+        - "'spines' in group_names"
+
+    - name: Save configuration
+      cisco.ios.ios_config:
+        save_when: modified
+      when: bfd.enabled | bool
+

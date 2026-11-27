@@ -26,6 +26,8 @@ def create_device(loopback, asn):
     return {
         "loopback": loopback,
         "interfaces": [],
+        "bfd": topology["bfd"].copy(),
+        "bfd_interfaces": [],
         "bgp": {
             "asn": asn,
             "neighbors": [],
@@ -76,7 +78,6 @@ for leaf in topology["leafs"]:
         topology["leaf_asn_base"] + leaf_id
     )
 
-
 # 3. Generate both sides of every spine-leaf link
 
 for leaf in topology["leafs"]:
@@ -113,6 +114,16 @@ for leaf in topology["leafs"]:
             subnet.netmask
         )
 
+        # Register interfaces eligible for BFD
+
+        spine_device["bfd_interfaces"].append(
+            f"Ethernet0/{leaf_id - 1}"
+        )
+
+        leaf_device["bfd_interfaces"].append(
+            f"Ethernet0/{spine_id - 1}"
+        )
+
         # Reciprocal BGP neighbors
 
         add_neighbor(
@@ -128,7 +139,6 @@ for leaf in topology["leafs"]:
             spine_device["bgp"]["asn"],
             "spine"
         )
-
 
 # 4. Generate Kubernetes-facing interfaces
 

@@ -22,3 +22,9 @@ leafs:
   - id: 3
     node_name: KUBE-WORKER2
     node_network: 192.168.30.0/24
+
+bfd:
+  enabled: true
+  interval: 300
+  min_rx: 300
+  multiplier: 3

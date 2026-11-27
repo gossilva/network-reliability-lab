@@ -5,16 +5,19 @@ interface Loopback0
 router bgp {{ bgp.asn }}
  bgp router-id {{ loopback }}
  bgp log-neighbor-changes
+ !
+ neighbor LEAFS peer-group
+ !
 {% for peer in bgp.neighbors %}
  neighbor {{ peer.ip }} remote-as {{ peer.asn }}
+ neighbor {{ peer.ip }} peer-group LEAFS
 {% endfor %}
+ !
  address-family ipv4
 {% for network in bgp.networks %}
   network {{ network.ip }} mask {{ network.mask }}
 {% endfor %}
-{% for peer in bgp.neighbors %}
-  neighbor {{ peer.ip }} activate
-{% endfor %}
+  neighbor LEAFS activate
  exit-address-family
 !
 
