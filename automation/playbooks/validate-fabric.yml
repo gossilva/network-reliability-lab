@@ -1,0 +1,112 @@
+
+---
+- name: Validate DC1 fabric operational state
+  hosts: leafs:spines:border_leafs
+  gather_facts: false
+
+  vars:
+    expected_bfd_peers: >-
+      {{ bgp.neighbors
+         | selectattr('role', 'in', ['leaf', 'spine', 'border'])
+         | list }}
+
+  tasks:
+    - name: Collect operational state
+      cisco.ios.ios_command:
+        commands:
+          - show ip interface brief
+          - show ip bgp summary
+          - show bfd neighbors
+      register: operational_state
+
+    - name: Validate routed interfaces
+      ansible.builtin.assert:
+        that:
+          - >-
+            operational_state.stdout_lines[0]
+            | select('match', interface_pattern)
+            | list | length == 1
+        success_msg: "{{ item.name }} is operational"
+        fail_msg: "{{ item.name }} has incorrect IP or is down"
+      vars:
+        interface_pattern: >-
+          {{ '^ *' ~ (item.name | regex_escape)
+             ~ ' +'
+             ~ (item.ip | regex_escape)
+             ~ ' +[^ ]+ +[^ ]+ +up +up *$' }}
+      loop: "{{ interfaces }}"
+      loop_control:
+        label: "{{ item.name }}"
+
+    - name: Validate BGP neighbors
+      ansible.builtin.assert:
+        that:
+          - >-
+            operational_state.stdout_lines[1]
+            | select('match', bgp_pattern)
+            | list | length == 1
+        success_msg: "BGP peer {{ item.ip }} is established"
+        fail_msg: "BGP peer {{ item.ip }} is down, missing or has incorrect ASN"
+      vars:
+        bgp_pattern: >-
+          {{ '^ *' ~ (item.ip | regex_escape)
+             ~ ' +4 +' ~ (item.asn | string)
+             ~ ' +(?:[0-9]+ +){5}[^ ]+ +[0-9]+ *$' }}
+      loop: "{{ bgp.neighbors }}"
+      loop_control:
+        label: "{{ item.ip }}"
+
+    - name: Validate BFD sessions
+      ansible.builtin.assert:
+        that:
+          - >-
+            operational_state.stdout_lines[2]
+            | select('match', bfd_pattern)
+            | list | length == 1
+        success_msg: "BFD peer {{ item.ip }} is UP"
+        fail_msg: "BFD peer {{ item.ip }} is down or missing"
+      vars:
+        bfd_pattern: >-
+          {{ '^ *' ~ (item.ip | regex_escape)
+             ~ ' +[0-9]+/[1-9][0-9]* +Up +Up +[^ ]+ *$' }}
+      loop: "{{ expected_bfd_peers }}"
+      loop_control:
+        label: "{{ item.ip }}"
+      when: bfd.enabled | bool
+
+    - name: Collect border forwarding state
+      cisco.ios.ios_command:
+        commands:
+          - show ip cef 192.168.20.0/24
+      register: cef_state
+      when: "'border_leafs' in group_names"
+
+    - name: Validate border ECMP next-hops
+      ansible.builtin.assert:
+        that:
+          - observed_next_hops | sort == expected_next_hops | sort
+        success_msg: "All expected ECMP next-hops are installed"
+        fail_msg: "Missing or unexpected ECMP next-hops"
+      vars:
+        observed_next_hops: >-
+          {{ cef_state.stdout[0]
+             | regex_findall('(?m)^ *nexthop +([0-9.]+) +') }}
+        expected_next_hops: >-
+          {{ bgp.neighbors
+             | selectattr('role', 'equalto', 'spine')
+             | map(attribute='ip')
+             | list }}
+      when: "'border_leafs' in group_names"
+
+    - name: Validate Kubernetes node reachability
+      cisco.ios.ios_ping:
+        dest: "{{ item }}"
+        source: Loopback0
+        count: 5
+        state: present
+      loop:
+        - 192.168.10.10
+        - 192.168.20.10
+        - 192.168.30.10
+      when: "'border_leafs' in group_names"
+

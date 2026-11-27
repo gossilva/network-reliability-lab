@@ -1,0 +1,8 @@
+
+---
+- name: Deploy datacenter fabric
+  ansible.builtin.import_playbook: deploy-fabric.yml
+
+- name: Validate datacenter fabric
+  ansible.builtin.import_playbook: validate-fabric.yml
+

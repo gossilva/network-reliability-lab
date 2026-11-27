@@ -1,0 +1,14 @@
+
+---
+- name: Deploy leaf routers
+  ansible.builtin.import_playbook: configure-leaf.yml
+
+- name: Deploy spine routers
+  ansible.builtin.import_playbook: configure-spine.yml
+
+- name: Deploy border leaf routers
+  ansible.builtin.import_playbook: configure-border.yml
+
+- name: Deploy BFD
+  ansible.builtin.import_playbook: configure-bfd.yml
+
