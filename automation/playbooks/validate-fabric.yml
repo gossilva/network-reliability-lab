@@ -11,6 +11,7 @@
          | list }}
 
   tasks:
+
     - name: Collect operational state
       cisco.ios.ios_command:
         commands:
@@ -74,29 +75,33 @@
         label: "{{ item.ip }}"
       when: bfd.enabled | bool
 
-    - name: Collect border forwarding state
+    - name: Collect ECMP forwarding state
       cisco.ios.ios_command:
         commands:
           - show ip cef 192.168.20.0/24
       register: cef_state
-      when: "'border_leafs' in group_names"
+      when: "'border_leafs' in group_names or 'edges' in group_names"
 
-    - name: Validate border ECMP next-hops
+    - name: Validate ECMP next-hops
       ansible.builtin.assert:
         that:
           - observed_next_hops | sort == expected_next_hops | sort
         success_msg: "All expected ECMP next-hops are installed"
-        fail_msg: "Missing or unexpected ECMP next-hops"
+        fail_msg: >-
+          Expected {{ expected_next_hops }},
+          observed {{ observed_next_hops }}
       vars:
+        upstream_role: >-
+          {{ 'border' if 'edges' in group_names else 'spine' }}
         observed_next_hops: >-
           {{ cef_state.stdout[0]
              | regex_findall('(?m)^ *nexthop +([0-9.]+) +') }}
         expected_next_hops: >-
           {{ bgp.neighbors
-             | selectattr('role', 'equalto', 'spine')
+             | selectattr('role', 'equalto', upstream_role)
              | map(attribute='ip')
              | list }}
-      when: "'border_leafs' in group_names"
+      when: "'border_leafs' in group_names or 'edges' in group_names"
 
     - name: Validate Kubernetes node reachability
       cisco.ios.ios_ping:

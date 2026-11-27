@@ -6,6 +6,7 @@ interface Loopback0
 router bgp {{ bgp.asn }}
  bgp router-id {{ loopback }}
  bgp log-neighbor-changes
+ bgp bestpath as-path multipath-relax
  neighbor BORDERS peer-group
 {% for peer in border_peers %}
  neighbor {{ peer.ip }} remote-as {{ peer.asn }}
