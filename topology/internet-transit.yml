@@ -1,54 +1,96 @@
-
 ---
-internet_transit:
-  provider_asn: 65200
-  customer_asn: 65100
-  community: "65100:500"
+internet_transit_sites:
+  dc1:
+    provider: r1-isp
+    provider_asn: 65200
+    customer_asn: 65100
+    community: "65100:500"
 
-  provider_loopback: 10.255.255.1
-  wan_interface: Ethernet0/2
+    provider_loopback: 10.255.255.1
+    wan_interface: Ethernet0/2
 
-  links:
-    - edge: dc1-edge1
-      edge_interface: Ethernet0/2
-      edge_ip: 192.0.2.1
-      isp_interface: Ethernet0/0
-      isp_ip: 192.0.2.2
-      mask: 255.255.255.252
+    links:
+      - edge: dc1-edge1
+        edge_interface: Ethernet0/2
+        edge_ip: 192.0.2.1
+        isp_interface: Ethernet0/0
+        isp_ip: 192.0.2.2
+        mask: 255.255.255.252
 
-    - edge: dc1-edge2
-      edge_interface: Ethernet0/2
-      edge_ip: 192.0.2.5
-      isp_interface: Ethernet0/1
-      isp_ip: 192.0.2.6
-      mask: 255.255.255.252
+      - edge: dc1-edge2
+        edge_interface: Ethernet0/2
+        edge_ip: 192.0.2.5
+        isp_interface: Ethernet0/1
+        isp_ip: 192.0.2.6
+        mask: 255.255.255.252
 
-  customer_prefixes:
-    - seq: 10
-      prefix: 192.168.10.0/24
-      source: 192.168.10.0 0.0.0.255
+    customer_prefixes:
+      - seq: 10
+        prefix: 192.168.10.0/24
+        source: 192.168.10.0 0.0.0.255
 
-    - seq: 20
-      prefix: 192.168.20.0/24
-      source: 192.168.20.0 0.0.0.255
+      - seq: 20
+        prefix: 192.168.20.0/24
+        source: 192.168.20.0 0.0.0.255
 
-    - seq: 30
-      prefix: 192.168.30.0/24
-      source: 192.168.30.0 0.0.0.255
+      - seq: 30
+        prefix: 192.168.30.0/24
+        source: 192.168.30.0 0.0.0.255
 
-    - seq: 40
-      prefix: 10.2.0.0/16 ge 24 le 24
-      source: 10.2.0.0 0.0.255.255
+      - seq: 40
+        prefix: 10.2.0.0/16 ge 24 le 24
+        source: 10.2.0.0 0.0.255.255
 
-    - seq: 50
-      prefix: 10.20.0.0/16 ge 24 le 24
-      source: 10.20.0.0 0.0.255.255
+      - seq: 50
+        prefix: 10.20.0.0/16 ge 24 le 24
+        source: 10.20.0.0 0.0.255.255
 
-    - seq: 60
-      prefix: 10.30.0.0/16 ge 24 le 24
-      source: 10.30.0.0 0.0.255.255
+      - seq: 60
+        prefix: 10.30.0.0/16 ge 24 le 24
+        source: 10.30.0.0 0.0.255.255
 
-    - seq: 70
-      prefix: 10.64.0.0/12 ge 24 le 24
-      source: 10.64.0.0 0.15.255.255
+      - seq: 70
+        prefix: 10.64.0.0/12 ge 24 le 24
+        source: 10.64.0.0 0.15.255.255
+
+  dc2:
+    provider: r2-isp
+    provider_asn: 65201
+    customer_asn: 65101
+    community: "65100:500"
+
+    provider_loopback: 10.255.255.2
+    wan_interface: Ethernet0/2
+
+    links:
+      - edge: dc2-edge1
+        edge_interface: Ethernet0/2
+        edge_ip: 192.0.2.9
+        isp_interface: Ethernet0/0
+        isp_ip: 192.0.2.10
+        mask: 255.255.255.252
+
+      - edge: dc2-edge2
+        edge_interface: Ethernet0/2
+        edge_ip: 192.0.2.13
+        isp_interface: Ethernet0/1
+        isp_ip: 192.0.2.14
+        mask: 255.255.255.252
+
+    customer_prefixes:
+      - seq: 10
+        prefix: 192.168.110.0/24
+        source: 192.168.110.0 0.0.0.255
+
+      - seq: 20
+        prefix: 192.168.120.0/24
+        source: 192.168.120.0 0.0.0.255
+
+      - seq: 30
+        prefix: 192.168.130.0/24
+        source: 192.168.130.0 0.0.0.255
+
+      - seq: 40
+        prefix: 10.80.0.0/12 ge 24 le 24
+        source: 10.80.0.0 0.15.255.255
 

@@ -1,7 +1,7 @@
 
 ---
-- name: Configure Internet transit
-  hosts: dc1-edge1:dc1-edge2:r1-isp
+- name: Configure independent Internet providers
+  hosts: edges:internet_isp
   gather_facts: false
   any_errors_fatal: true
 
@@ -10,6 +10,15 @@
 
   vars:
     is_provider: "{{ 'internet_isp' in group_names }}"
+
+    transit_site: >-
+      {{ {'r1-isp': 'dc1', 'r2-isp': 'dc2'}.get(
+           inventory_hostname,
+           inventory_hostname.split('-')[0]
+         ) }}
+
+    internet_transit: >-
+      {{ internet_transit_sites[transit_site] }}
 
     local_asn: >-
       {{ internet_transit.provider_asn
@@ -24,10 +33,11 @@
          | map(attribute='isp_ip') | list }}
 
     transit_peer_group: >-
-      {{ 'DC1' if is_provider else 'INTERNET' }}
+      {{ (transit_site | upper)
+         if is_provider
+         else 'INTERNET' }}
 
   tasks:
-
     - name: Configure interfaces NAT and routing policies
       cisco.ios.ios_config:
         src: "{{ playbook_dir }}/../templates/internet-transit.j2"
@@ -48,7 +58,6 @@
         lines:
           - "neighbor {{ item }} activate"
       loop: "{{ transit_peers }}"
-
 
     - name: Configure transit BFD interfaces
       cisco.ios.ios_config:
@@ -71,7 +80,6 @@
           - "router bgp {{ local_asn }}"
         lines:
           - "neighbor {{ transit_peer_group }} fall-over bfd"
-
 
     - name: Save configuration
       cisco.ios.ios_config:

@@ -3,7 +3,7 @@ ip bgp-community new-format
 !
 ip prefix-list DEFAULT-ONLY seq 10 permit 0.0.0.0/0
 {% for prefix in internet_transit.customer_prefixes %}
-ip prefix-list DC1-PREFIXES seq {{ prefix.seq }} permit {{ prefix.prefix }}
+ip prefix-list {{ transit_site | upper }}-PREFIXES seq {{ prefix.seq }} permit {{ prefix.prefix }}
 {% endfor %}
 !
 {% if inventory_hostname in groups['internet_isp'] %}
@@ -17,12 +17,12 @@ ip access-list standard ISP-OOB-SSH
 line vty 0 4
  access-class ISP-OOB-SSH in
 !
-ip access-list standard DC1-NAT
+ip access-list standard {{ transit_site | upper }}-NAT
 {% for prefix in internet_transit.customer_prefixes %}
  permit {{ prefix.source }}
 {% endfor %}
 !
-ip access-list extended DC1-EGRESS
+ip access-list extended {{ transit_site | upper }}-EGRESS
 {% for link in internet_transit.links %}
  permit ip host {{ link.edge_ip }} host {{ link.isp_ip }}
 {% endfor %}
@@ -40,17 +40,17 @@ interface {{ link.isp_interface }}
  description DOWNLINK-TO-{{ link.edge | upper }}
  ip address {{ link.isp_ip }} {{ link.mask }}
  ip nat inside
- ip access-group DC1-EGRESS in
+ ip access-group {{ transit_site | upper }}-EGRESS in
  no shutdown
 !
 {% endfor %}
 interface {{ internet_transit.wan_interface }}
  ip nat outside
 !
-ip nat inside source list DC1-NAT interface {{ internet_transit.wan_interface }} overload
+ip nat inside source list {{ transit_site | upper }}-NAT interface {{ internet_transit.wan_interface }} overload
 !
 route-map TRANSIT-IN permit 10
- match ip address prefix-list DC1-PREFIXES
+ match ip address prefix-list {{ transit_site | upper }}-PREFIXES
 !
 route-map TRANSIT-OUT permit 10
  match ip address prefix-list DEFAULT-ONLY
@@ -59,20 +59,20 @@ router bgp {{ internet_transit.provider_asn }}
  bgp router-id {{ internet_transit.provider_loopback }}
  bgp log-neighbor-changes
  bgp bestpath as-path multipath-relax
- neighbor DC1 peer-group
- neighbor DC1 remote-as {{ internet_transit.customer_asn }}
+ neighbor {{ transit_site | upper }} peer-group
+ neighbor {{ transit_site | upper }} remote-as {{ internet_transit.customer_asn }}
  address-family ipv4
   network 0.0.0.0
-  neighbor DC1 activate
-  neighbor DC1 route-map TRANSIT-IN in
-  neighbor DC1 route-map TRANSIT-OUT out
+  neighbor {{ transit_site | upper }} activate
+  neighbor {{ transit_site | upper }} route-map TRANSIT-IN in
+  neighbor {{ transit_site | upper }} route-map TRANSIT-OUT out
   maximum-paths 2
  exit-address-family
 !
 {% else %}
 {% set link = internet_transit.links | selectattr('edge', 'equalto', inventory_hostname) | first %}
 interface {{ link.edge_interface }}
- description UPLINK-TO-R1-ISP
+ description UPLINK-TO-{{ internet_transit.provider | upper }}
  ip address {{ link.edge_ip }} {{ link.mask }}
  no shutdown
 !
@@ -81,7 +81,7 @@ route-map TRANSIT-IN permit 10
  set community {{ internet_transit.community }} additive
 !
 route-map TRANSIT-OUT permit 10
- match ip address prefix-list DC1-PREFIXES
+ match ip address prefix-list {{ transit_site | upper }}-PREFIXES
 !
 router bgp {{ internet_transit.customer_asn }}
  neighbor INTERNET peer-group
