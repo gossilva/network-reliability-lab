@@ -1,0 +1,17 @@
+---
+- name: Configure MPLS provider transport network
+  hosts: mpls_provider
+  gather_facts: false
+  any_errors_fatal: true
+
+  vars_files:
+    - ../../topology/mpls-provider.yml
+
+  tasks:
+    - name: Configure OSPF and MPLS LDP
+      cisco.ios.ios_config:
+        src: "{{ playbook_dir }}/../templates/mpls-core.j2"
+
+    - name: Save configuration
+      cisco.ios.ios_config:
+        save_when: modified

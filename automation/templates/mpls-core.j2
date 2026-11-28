@@ -1,0 +1,32 @@
+
+{% set router = mpls_provider.routers[inventory_hostname] %}
+ip cef
+!
+interface Loopback0
+ ip address {{ router.loopback }} 255.255.255.255
+ no shutdown
+!
+router ospf {{ mpls_provider.ospf_process }}
+ router-id {{ router.loopback }}
+ passive-interface default
+{% for interface in router.core_interfaces %}
+ no passive-interface {{ interface.name }}
+{% endfor %}
+!
+interface Loopback0
+ ip ospf {{ mpls_provider.ospf_process }} area {{ mpls_provider.ospf_area }}
+!
+mpls label protocol ldp
+mpls ldp router-id Loopback0 force
+!
+{% for interface in router.core_interfaces %}
+interface {{ interface.name }}
+ description {{ interface.description }}
+ ip address {{ interface.ip }} {{ interface.mask }}
+ ip ospf network point-to-point
+ ip ospf {{ mpls_provider.ospf_process }} area {{ mpls_provider.ospf_area }}
+ mpls ip
+ no shutdown
+!
+{% endfor %}
+

@@ -1,0 +1,21 @@
+---
+- name: Configure DC1 MPLS PE-CE connectivity
+  hosts: pe1:dc1-edge1:dc1-edge2
+  gather_facts: false
+  any_errors_fatal: true
+
+  vars_files:
+    - ../../topology/mpls-provider.yml
+
+  vars:
+    site_name: dc1
+
+  tasks:
+    - name: Configure PE-CE interfaces and BGP policies
+      cisco.ios.ios_config:
+        src: "{{ playbook_dir }}/../templates/mpls-pe-ce.j2"
+
+    - name: Save configuration
+      cisco.ios.ios_config:
+        save_when: modified
+

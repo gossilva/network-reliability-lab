@@ -1,0 +1,109 @@
+---
+mpls_provider:
+  asn: 65400
+  ospf_process: 100
+  ospf_area: 0
+
+  routers:
+    pe1:
+      role: pe
+      loopback: 10.250.255.1
+      core_interfaces:
+        - name: Ethernet0/2
+          description: CORE-TO-P1
+          ip: 10.250.0.1
+          mask: 255.255.255.252
+
+    p1:
+      role: p
+      loopback: 10.250.255.2
+      core_interfaces:
+        - name: Ethernet0/0
+          description: CORE-TO-PE1
+          ip: 10.250.0.2
+          mask: 255.255.255.252
+
+        - name: Ethernet0/1
+          description: CORE-TO-PE2
+          ip: 10.250.0.5
+          mask: 255.255.255.252
+
+    pe2:
+      role: pe
+      loopback: 10.250.255.3
+      core_interfaces:
+        - name: Ethernet0/0
+          description: CORE-TO-P1
+          ip: 10.250.0.6
+          mask: 255.255.255.252
+
+  l3vpn:
+    vrf: DC-INTERCONNECT
+    route_target: "65400:100"
+
+    pes:
+      pe1:
+        rd: "65400:1"
+        remote_pe: pe2
+
+      pe2:
+        rd: "65400:2"
+        remote_pe: pe1
+
+    private_wan_community: "65100:400"
+
+    sites:
+      dc1:
+        asn: 65100
+        pe: pe1
+        remote_site: dc2
+
+        prefixes:
+          - 192.168.10.0/24
+          - 192.168.20.0/24
+          - 192.168.30.0/24
+          - 10.64.0.0/12 ge 24 le 24
+          - 192.168.200.240/28 ge 32 le 32
+
+        links:
+          - ce: dc1-edge1
+            ce_interface: Ethernet1/0
+            ce_ip: 10.250.1.1
+            pe_interface: Ethernet0/1
+            pe_ip: 10.250.1.2
+            mask: 255.255.255.252
+
+          - ce: dc1-edge2
+            ce_interface: Ethernet1/0
+            ce_ip: 10.250.1.5
+            pe_interface: Ethernet0/0
+            pe_ip: 10.250.1.6
+            mask: 255.255.255.252
+
+      dc2:
+        asn: 65101
+        pe: pe2
+        remote_site: dc1
+
+        prefixes:
+          - 192.168.110.0/24
+          - 192.168.120.0/24
+          - 192.168.130.0/24
+          - 10.80.0.0/12 ge 24 le 24
+          - 192.168.201.240/28 ge 32 le 32
+
+        links:
+          - ce: dc2-edge1
+            ce_interface: Ethernet1/0
+            ce_ip: 10.250.2.1
+            pe_interface: Ethernet0/1
+            pe_ip: 10.250.2.2
+            mask: 255.255.255.252
+
+          - ce: dc2-edge2
+            ce_interface: Ethernet1/0
+            ce_ip: 10.250.2.5
+            pe_interface: Ethernet0/2
+            pe_ip: 10.250.2.6
+            mask: 255.255.255.252
+

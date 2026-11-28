@@ -1,0 +1,27 @@
+
+{% set vpn = mpls_provider.l3vpn %}
+{% set router = mpls_provider.routers[inventory_hostname] %}
+{% set pe = vpn.pes[inventory_hostname] %}
+{% set remote_pe = mpls_provider.routers[pe.remote_pe] %}
+!
+ip vrf {{ vpn.vrf }}
+ rd {{ pe.rd }}
+ route-target export {{ vpn.route_target }}
+ route-target import {{ vpn.route_target }}
+!
+router bgp {{ mpls_provider.asn }}
+ bgp router-id {{ router.loopback }}
+ bgp log-neighbor-changes
+ no bgp default ipv4-unicast
+ neighbor {{ remote_pe.loopback }} remote-as {{ mpls_provider.asn }}
+ neighbor {{ remote_pe.loopback }} update-source Loopback0
+ !
+ address-family vpnv4
+  neighbor {{ remote_pe.loopback }} activate
+  neighbor {{ remote_pe.loopback }} send-community both
+ exit-address-family
+ !
+ address-family ipv4 vrf {{ vpn.vrf }}
+ exit-address-family
+!
+

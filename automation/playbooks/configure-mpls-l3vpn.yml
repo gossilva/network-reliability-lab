@@ -1,0 +1,19 @@
+
+---
+- name: Configure MPLS L3VPN service
+  hosts: pe1:pe2
+  gather_facts: false
+  any_errors_fatal: true
+
+  vars_files:
+    - ../../topology/mpls-provider.yml
+
+  tasks:
+    - name: Configure VRF and MP-BGP VPNv4
+      cisco.ios.ios_config:
+        src: "{{ playbook_dir }}/../templates/mpls-l3vpn.j2"
+
+    - name: Save configuration
+      cisco.ios.ios_config:
+        save_when: modified
+

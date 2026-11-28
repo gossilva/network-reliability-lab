@@ -1,0 +1,69 @@
+
+{% set vpn = mpls_provider.l3vpn %}
+{% set site = vpn.sites[site_name] %}
+{% set remote_site = vpn.sites[site.remote_site] %}
+{% set local_pl = site_name | upper ~ '-EXPORT' %}
+{% set remote_pl = site.remote_site | upper ~ '-EXPORT' %}
+!
+ip bgp-community new-format
+!
+{% for prefix in site.prefixes %}
+ip prefix-list {{ local_pl }} seq {{ loop.index * 10 }} permit {{ prefix }}
+{% endfor %}
+!
+{% for prefix in remote_site.prefixes %}
+ip prefix-list {{ remote_pl }} seq {{ loop.index * 10 }} permit {{ prefix }}
+{% endfor %}
+!
+{% if inventory_hostname == site.pe %}
+{% for link in site.links %}
+interface {{ link.pe_interface }}
+ description CE-{{ link.ce | upper }}
+ ip vrf forwarding {{ vpn.vrf }}
+ ip address {{ link.pe_ip }} {{ link.mask }}
+!
+{% endfor %}
+router bgp {{ mpls_provider.asn }}
+ address-family ipv4 vrf {{ vpn.vrf }}
+{% for link in site.links %}
+  neighbor {{ link.ce_ip }} remote-as {{ site.asn }}
+  neighbor {{ link.ce_ip }} prefix-list {{ local_pl }} in
+  neighbor {{ link.ce_ip }} prefix-list {{ remote_pl }} out
+  neighbor {{ link.ce_ip }} send-community
+  neighbor {{ link.ce_ip }} activate
+{% endfor %}
+  maximum-paths 2
+ exit-address-family
+!
+{% for link in site.links %}
+interface {{ link.pe_interface }}
+ no shutdown
+!
+{% endfor %}
+{% else %}
+{% set link = site.links | selectattr('ce', 'equalto', inventory_hostname) | first %}
+interface {{ link.ce_interface }}
+ description PRIVATE-WAN-TO-{{ site.pe | upper }}
+ ip address {{ link.ce_ip }} {{ link.mask }}
+!
+route-map PRIVATE-WAN-IN permit 10
+ match ip address prefix-list {{ remote_pl }}
+ set community {{ vpn.private_wan_community }} additive
+!
+route-map PRIVATE-WAN-OUT permit 10
+ match ip address prefix-list {{ local_pl }}
+!
+router bgp {{ site.asn }}
+ neighbor {{ link.pe_ip }} remote-as {{ mpls_provider.asn }}
+ address-family ipv4
+  neighbor {{ link.pe_ip }} route-map PRIVATE-WAN-IN in
+  neighbor {{ link.pe_ip }} route-map PRIVATE-WAN-OUT out
+  neighbor {{ link.pe_ip }} send-community
+  neighbor {{ link.pe_ip }} activate
+ exit-address-family
+!
+interface {{ link.ce_interface }}
+ no shutdown
+!
+{% endif %}
+
