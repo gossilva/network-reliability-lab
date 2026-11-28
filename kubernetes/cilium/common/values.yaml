@@ -1,0 +1,38 @@
+---
+kubeProxyReplacement: true
+
+routingMode: native
+ipv4NativeRoutingCIDR: 10.64.0.0/11
+autoDirectNodeRoutes: false
+
+enableIPv4Masquerade: false
+enableIPv6Masquerade: false
+
+ipam:
+  mode: multi-pool
+
+extraConfig:
+  enable-cluster-pool-to-multi-pool-migration: "false"
+
+bgpControlPlane:
+  enabled: true
+
+enableLBIPAM: true
+
+loadBalancer:
+  mode: dsr
+  dsrDispatch: opt
+  algorithm: maglev
+  acceleration: disabled
+
+hubble:
+  enabled: true
+  relay:
+    enabled: true
+  ui:
+    enabled: true
+
+rollOutCiliumPods: true
+
+operator:
+  rollOutPods: true

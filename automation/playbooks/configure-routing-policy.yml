@@ -58,6 +58,22 @@
           - neighbor CILIUM route-map CILIUM-IN in
       when: "'leafs' in group_names"
 
+    - name: Configure Cilium VIP prefix-list
+      cisco.ios.ios_config:
+        lines:
+          - "ip prefix-list CILIUM-VIPS seq {{ item.seq }} permit {{ item.prefix }}"
+      loop: "{{ routing_policy.vip_prefixes }}"
+      when: "'leafs' in group_names"
+
+    - name: Classify Cilium VIP routes
+      cisco.ios.ios_config:
+        parents:
+          - route-map CILIUM-IN permit 20
+        lines:
+          - match ip address prefix-list CILIUM-VIPS
+          - "set community {{ routing_policy.communities.vip }} additive"
+      when: "'leafs' in group_names"
+
     - name: Save configuration
       cisco.ios.ios_config:
         save_when: modified

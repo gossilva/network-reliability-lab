@@ -1,0 +1,13 @@
+---
+cluster:
+  name: dc1
+  id: 1
+
+ipam:
+  operator:
+    autoCreateCiliumPodIPPools:
+      default:
+        ipv4:
+          cidrs:
+            - 10.64.0.0/16
+          maskSize: 24

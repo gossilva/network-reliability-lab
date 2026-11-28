@@ -20,6 +20,16 @@ routing_policy:
     - seq: 50
       prefix: "10.80.0.0/12 ge 24 le 24"
 
+  vip_prefixes:
+    - seq: 10
+      prefix: "192.168.200.240/28 ge 32 le 32"
+
+    - seq: 20
+      prefix: "192.168.201.240/28 ge 32 le 32"
+
+    - seq: 30
+      prefix: "192.168.210.0/24 ge 32 le 32"
+
   internal_peer_groups:
     leafs:
       - SPINES
