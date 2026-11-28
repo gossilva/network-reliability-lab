@@ -1,0 +1,54 @@
+loopback: 10.1.255.1
+interfaces:
+- name: Ethernet0/0
+  description: DOWNLINK-TO-LEAF1
+  ip: 10.1.11.1
+  mask: 255.255.255.252
+- name: Ethernet0/1
+  description: DOWNLINK-TO-LEAF2
+  ip: 10.1.12.1
+  mask: 255.255.255.252
+- name: Ethernet0/2
+  description: DOWNLINK-TO-LEAF3
+  ip: 10.1.13.1
+  mask: 255.255.255.252
+- name: Ethernet0/3
+  description: UPLINK-TO-BORDER1
+  ip: 10.1.31.1
+  mask: 255.255.255.252
+- name: Ethernet1/0
+  description: UPLINK-TO-BORDER2
+  ip: 10.1.32.1
+  mask: 255.255.255.252
+bfd:
+  enabled: true
+  interval: 300
+  min_rx: 300
+  multiplier: 3
+bfd_interfaces:
+- Ethernet0/0
+- Ethernet0/1
+- Ethernet0/2
+- Ethernet0/3
+- Ethernet1/0
+bgp:
+  asn: 65300
+  neighbors:
+  - ip: 10.1.11.2
+    asn: 65301
+    role: leaf
+  - ip: 10.1.12.2
+    asn: 65302
+    role: leaf
+  - ip: 10.1.13.2
+    asn: 65303
+    role: leaf
+  - ip: 10.1.31.2
+    asn: 65311
+    role: border
+  - ip: 10.1.32.2
+    asn: 65312
+    role: border
+  networks:
+  - ip: 10.1.255.1
+    mask: 255.255.255.255

@@ -1,0 +1,39 @@
+loopback: 10.1.255.11
+interfaces:
+- name: Ethernet0/0
+  description: UPLINK-TO-SPINE1
+  ip: 10.1.11.2
+  mask: 255.255.255.252
+- name: Ethernet0/1
+  description: UPLINK-TO-SPINE2
+  ip: 10.1.21.2
+  mask: 255.255.255.252
+- name: Ethernet0/2
+  description: DOWNLINK-TO-DC2-KUBE-MASTER
+  ip: 192.168.110.1
+  mask: 255.255.255.0
+bfd:
+  enabled: true
+  interval: 300
+  min_rx: 300
+  multiplier: 3
+bfd_interfaces:
+- Ethernet0/0
+- Ethernet0/1
+bgp:
+  asn: 65301
+  neighbors:
+  - ip: 10.1.11.1
+    asn: 65300
+    role: spine
+  - ip: 10.1.21.1
+    asn: 65300
+    role: spine
+  - ip: 192.168.110.10
+    asn: 64998
+    role: cilium
+  networks:
+  - ip: 192.168.110.0
+    mask: 255.255.255.0
+  - ip: 10.1.255.11
+    mask: 255.255.255.255

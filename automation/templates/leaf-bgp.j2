@@ -13,7 +13,7 @@ router bgp {{ bgp.asn }}
  !
  neighbor CILIUM peer-group
  neighbor CILIUM remote-as {{ cilium_peers[0].asn }}
- neighbor CILIUM local-as {{ cilium_facing_asn }} no-prepend replace-as
+ neighbor CILIUM local-as {{ spine_peers[0].asn }} no-prepend replace-as
  !
 {% for peer in spine_peers %}
  neighbor {{ peer.ip }} peer-group SPINES

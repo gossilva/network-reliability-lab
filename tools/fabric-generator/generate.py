@@ -10,10 +10,19 @@ ROOT = Path(__file__).resolve().parents[2]
 OUTPUT = ROOT / "automation/inventory/host_vars"
 
 parser = argparse.ArgumentParser()
+
+parser.add_argument(
+    "--site",
+    choices=["dc1", "dc2"],
+    default="dc1"
+)
+
 parser.add_argument("--write", action="store_true")
 args = parser.parse_args()
 
-with open(ROOT / "topology/dc1.yml") as file:
+topology_path = ROOT / "topology" / f"{args.site}.yml"
+
+with topology_path.open() as file:
     topology = yaml.safe_load(file)
 
 prefix = topology["fabric_prefix"]

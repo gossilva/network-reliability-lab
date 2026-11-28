@@ -1,0 +1,79 @@
+site: dc2
+fabric_prefix: '10.1'
+spine_asn: 65300
+leaf_asn_base: 65300
+cilium_asn: 64998
+spines:
+- id: 1
+- id: 2
+leafs:
+- id: 1
+  node_name: DC2-KUBE-MASTER
+  node_network: 192.168.110.0/24
+- id: 2
+  node_name: DC2-KUBE-WORKER1
+  node_network: 192.168.120.0/24
+- id: 3
+  node_name: DC2-KUBE-WORKER2
+  node_network: 192.168.130.0/24
+border_leafs:
+- id: 1
+  asn: 65311
+  loopback: 10.1.255.21
+- id: 2
+  asn: 65312
+  loopback: 10.1.255.22
+border_links:
+- spine: 1
+  border: 1
+  spine_interface: Ethernet0/3
+  border_interface: Ethernet0/0
+  subnet: 10.1.31.0/30
+- spine: 1
+  border: 2
+  spine_interface: Ethernet1/0
+  border_interface: Ethernet0/1
+  subnet: 10.1.32.0/30
+- spine: 2
+  border: 1
+  spine_interface: Ethernet1/0
+  border_interface: Ethernet0/1
+  subnet: 10.1.41.0/30
+- spine: 2
+  border: 2
+  spine_interface: Ethernet0/3
+  border_interface: Ethernet0/0
+  subnet: 10.1.42.0/30
+edges:
+- id: 1
+  asn: 65101
+  loopback: 10.1.255.31
+- id: 2
+  asn: 65101
+  loopback: 10.1.255.32
+edge_links:
+- edge: 1
+  border: 1
+  edge_interface: Ethernet0/0
+  border_interface: Ethernet1/0
+  subnet: 10.1.51.0/30
+- edge: 1
+  border: 2
+  edge_interface: Ethernet0/1
+  border_interface: Ethernet0/2
+  subnet: 10.1.52.0/30
+- edge: 2
+  border: 1
+  edge_interface: Ethernet0/1
+  border_interface: Ethernet0/2
+  subnet: 10.1.61.0/30
+- edge: 2
+  border: 2
+  edge_interface: Ethernet0/0
+  border_interface: Ethernet1/0
+  subnet: 10.1.62.0/30
+bfd:
+  enabled: true
+  interval: 300
+  min_rx: 300
+  multiplier: 3

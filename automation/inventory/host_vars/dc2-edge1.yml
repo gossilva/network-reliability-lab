@@ -1,0 +1,30 @@
+loopback: 10.1.255.31
+interfaces:
+- name: Ethernet0/0
+  description: DOWNLINK-TO-BORDER1
+  ip: 10.1.51.1
+  mask: 255.255.255.252
+- name: Ethernet0/1
+  description: DOWNLINK-TO-BORDER2
+  ip: 10.1.52.1
+  mask: 255.255.255.252
+bfd:
+  enabled: true
+  interval: 300
+  min_rx: 300
+  multiplier: 3
+bfd_interfaces:
+- Ethernet0/0
+- Ethernet0/1
+bgp:
+  asn: 65101
+  neighbors:
+  - ip: 10.1.51.2
+    asn: 65311
+    role: border
+  - ip: 10.1.52.2
+    asn: 65312
+    role: border
+  networks:
+  - ip: 10.1.255.31
+    mask: 255.255.255.255
