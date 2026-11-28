@@ -1,6 +1,6 @@
 ---
-- name: Configure DC1 MPLS PE-CE connectivity
-  hosts: pe1:dc1-edge1:dc1-edge2
+- name: Configure MPLS PE-CE connectivity
+  hosts: pe1:pe2:dc1_edges:dc2_edges
   gather_facts: false
   any_errors_fatal: true
 
@@ -8,7 +8,10 @@
     - ../../topology/mpls-provider.yml
 
   vars:
-    site_name: dc1
+    site_name: >-
+      {{ 'dc1'
+         if inventory_hostname == 'pe1' or 'dc1' in group_names
+         else 'dc2' }}
 
   tasks:
     - name: Configure PE-CE interfaces and BGP policies
@@ -18,4 +21,3 @@
     - name: Save configuration
       cisco.ios.ios_config:
         save_when: modified
-
