@@ -37,8 +37,6 @@ These are lab observations, not production SLOs or exact convergence measurement
 | [tools/](tools/) | Python fabric generator |
 | [kubernetes/](kubernetes/README.md) | Cluster networking, IPAM, ClusterMesh and service resilience |
 
-## Next phase
-
-Go-based synthetic monitoring, Prometheus metrics, eBPF instrumentation, SLIs/SLOs and repeatable failure experiments.
+## Limitations
 
 Current limitations: one MPLS core P router, one Kubernetes control-plane node and one ClusterMesh API server replica per site. Anycast is private, not publicly advertised.
