@@ -248,3 +248,23 @@ without DNS changes or manual routing intervention.
 The observed recovery interval is based on synthetic
 HTTP probes and does not represent exact control-plane
 convergence time.
+
+### Anycast routing failover validation
+
+After scaling the DC1 Anycast application to zero:
+
+- Both DC1 Cilium speakers withdrew the Anycast prefix.
+- Both DC2 speakers continued advertising the prefix.
+- PE1 removed the locally learned eBGP paths.
+- PE1 selected the remote VPNv4 route through PE2.
+- Remote next-hop: 10.250.255.3.
+- Remote site ASN: 65101.
+- Observed outgoing MPLS VPN label: 21.
+
+This validates application-driven route withdrawal
+and automatic inter-datacenter routing failover
+in the provider routing table, without manual
+routing intervention.
+
+End-to-end Anycast HTTP failover and exact convergence
+time remain unmeasured.

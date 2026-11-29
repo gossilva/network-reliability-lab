@@ -1,0 +1,28 @@
+---
+- name: Update MPLS L3VPN prefix policies
+  hosts: pe1:pe2:dc1_edges:dc2_edges
+  gather_facts: false
+
+  vars_files:
+    - ../../topology/mpls-provider.yml
+
+  tasks:
+    - name: Update DC1 export prefix-list
+      cisco.ios.ios_config:
+        lines:
+          - "ip prefix-list DC1-EXPORT seq {{ (prefix_index + 1) * 10 }} permit {{ item }}"
+      loop: "{{ mpls_provider.l3vpn.sites.dc1.prefixes }}"
+      loop_control:
+        index_var: prefix_index
+
+    - name: Update DC2 export prefix-list
+      cisco.ios.ios_config:
+        lines:
+          - "ip prefix-list DC2-EXPORT seq {{ (prefix_index + 1) * 10 }} permit {{ item }}"
+      loop: "{{ mpls_provider.l3vpn.sites.dc2.prefixes }}"
+      loop_control:
+        index_var: prefix_index
+
+    - name: Save configuration
+      cisco.ios.ios_config:
+        save_when: modified
