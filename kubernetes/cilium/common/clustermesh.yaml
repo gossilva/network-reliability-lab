@@ -1,0 +1,22 @@
+---
+clustermesh:
+  useAPIServer: true
+
+  config:
+    enabled: true
+
+  apiserver:
+    replicas: 1
+
+    kvstoremesh:
+      enabled: true
+
+    service:
+      type: NodePort
+      nodePort: 32379
+
+    tls:
+      authMode: migration
+      auto:
+        enabled: true
+        method: helm
