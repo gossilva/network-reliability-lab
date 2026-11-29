@@ -192,7 +192,7 @@ not sustained performance or availability benchmarks.
 - NodePort-based ClusterMesh connectivity.
 - Single Kubernetes control-plane node per cluster.
 - Single MPLS provider path between datacenters.
-- Global Services and Anycast are not implemented yet.
+- BGP Anycast is not implemented yet.
 
 ## Security
 
@@ -216,3 +216,35 @@ that is intentionally excluded from version control.
 - SLIs, SLOs and error budgets
 - Chaos engineering
 - GitOps automation
+
+## Global Services and Application Resilience
+
+Global Services are implemented using Cilium ClusterMesh
+with local backend affinity.
+
+Each datacenter prioritizes its local application backends
+to minimize latency and cross-datacenter bandwidth usage.
+
+Remote backends provide automatic fallback when local
+endpoints become unavailable.
+
+### Experimental results
+
+| Experiment | Result |
+|---|---|
+| DC1 local affinity | 100/100 local responses |
+| DC2 local affinity | 100/100 local responses |
+| DC1 application failover | Successful |
+| DC1 application failback | Successful |
+| Observed failed requests during failover | 1 |
+| Observed interval between successful responses | ~2 seconds |
+
+The failure was simulated by scaling the DC1 application
+deployment to zero replicas.
+
+The application recovered through the remote DC2 backend
+without DNS changes or manual routing intervention.
+
+The observed recovery interval is based on synthetic
+HTTP probes and does not represent exact control-plane
+convergence time.
