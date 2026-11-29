@@ -175,13 +175,6 @@ during subsequent Helm upgrades.
 The bootstrap procedure recreates the connection state
 that is intentionally excluded from version control.
 
-## Next steps
-
-- Go-based synthetic monitoring
-- eBPF observability
-- SLIs, SLOs and error budgets
-- Chaos engineering
-- GitOps automation
 
 ## Global Services and Application Resilience
 
