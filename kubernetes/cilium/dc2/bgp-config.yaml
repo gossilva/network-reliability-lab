@@ -1,0 +1,22 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumBGPClusterConfig
+metadata:
+  name: bgpconfig
+spec:
+  nodeSelector:
+    matchLabels:
+      cluster: DC2
+  bgpInstances:
+    - name: DC2-BGP
+      localASN: 64998
+      localPort: 179
+      peers:
+        - name: leaf-gateway
+          peerASN: 65300
+          autoDiscovery:
+            mode: DefaultGateway
+            defaultGateway:
+              addressFamily: ipv4
+          peerConfigRef:
+            name: bgpconfigpeer

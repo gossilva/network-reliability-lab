@@ -1,0 +1,16 @@
+---
+cluster:
+  name: dc2
+  id: 2
+
+k8sServiceHost: "192.168.110.10"
+k8sServicePort: "6443"
+
+ipam:
+  operator:
+    autoCreateCiliumPodIPPools:
+      default:
+        ipv4:
+          cidrs:
+            - 10.80.0.0/16
+          maskSize: 24
